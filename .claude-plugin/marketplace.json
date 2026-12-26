@@ -1,0 +1,8 @@
+{
+  "name": "planeto",
+  "description": "Plugins do Planeto Virtual OS",
+  "owner": { "name": "PlanetoStudios" },
+  "plugins": [
+    { "name": "planeto-virtual-os", "source": "./plugin", "description": "PC virtual persistente controlado pelo Claude Code via MCP" }
+  ]
+}

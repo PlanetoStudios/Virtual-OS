@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pares Celestes</title>
+  <style>
+    * { box-sizing: border-box; } html, body { margin: 0; height: 100%; }
+    body { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; padding: 18px; background: #1b2c3a; color: #edf1ec; font: 16px/1.4 system-ui, sans-serif; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    button { font: inherit; color: inherit; border: 0; cursor: pointer; } :focus-visible { outline: 3px solid #f0c674; outline-offset: 2px; }
+    nav button { padding: 6px 12px; background: #29404f; border-radius: 6px; } nav .on { background: #f0c674; color: #22190a; }
+    #mesa { display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-auto-rows: 1fr; gap: 8px; min-height: 0; }
+    .carta { border-radius: 9px; background: #35566a; font-size: clamp(22px, 7vmin, 44px); transition: background .15s, scale .15s; } .carta:hover { background: #3f667d; }
+    .aberta, .feita { background: #edf1ec; } .feita { opacity: .4; scale: .94; } @media (prefers-reduced-motion: reduce) { .carta { transition: none; } }
+  </style>
+</head>
+<body>
+  <header><nav aria-label="Tamanho"></nav><span id="placar" role="status"></span></header>
+  <main id="mesa"></main>
+  <footer id="rodape"></footer>
+  <script>
+    const FIGURAS = ['🌙', '⭐', '☀️', '🪐', '☄️', '🌍', '🚀', '🛰️', '🔭', '🌌', '👽', '🌠', '🌑', '🛸', '🧭', '⚡', '🌈', '❄️'];
+    const NIVEIS = { '4×3': [4, 6], '4×4': [4, 8], '6×6': [6, 18] };
+    const melhores = planeto.load() ?? {};
+    const mesa = document.getElementById('mesa'), placar = document.getElementById('placar'), rodape = document.getElementById('rodape');
+    let nivel = '4×3', abertas = [], jogadas = 0, feitas = 0, travado = false, partida = 0;
+    const mistura = (l) => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+    function iniciar(n = nivel) {
+      nivel = n; abertas = []; jogadas = feitas = 0; travado = false; partida++;
+      const [col, pares] = NIVEIS[n];
+      mesa.style.setProperty('--n', col);
+      mesa.replaceChildren(...mistura([...FIGURAS.slice(0, pares), ...FIGURAS.slice(0, pares)]).map((f, i) => {
+        const b = document.createElement('button');
+        b.className = 'carta'; b.setAttribute('aria-label', `Carta ${i + 1}, fechada`);
+        b.onclick = () => virar(b, f, i);
+        return b;
+      }));
+      document.querySelector('nav').replaceChildren(...Object.keys(NIVEIS).map((k) => { const b = document.createElement('button'); b.textContent = k; b.className = k === nivel ? 'on' : ''; b.onclick = () => iniciar(k); return b; }));
+      mostrar();
+    }
+    function mostrar() {
+      placar.textContent = `Jogadas: ${jogadas}`;
+      rodape.textContent = melhores[nivel] ? `Melhor marca em ${nivel}: ${melhores[nivel]} jogadas` : 'Encontre todos os pares com o mínimo de jogadas.';
+    }
+    function virar(b, f, i) {
+      if (travado || b.classList.contains('aberta') || b.classList.contains('feita')) return;
+      b.classList.add('aberta'); b.textContent = f; b.setAttribute('aria-label', `Carta ${i + 1}, ${f}`);
+      abertas.push({ b, f, i });
+      if (abertas.length < 2) return;
+      jogadas++;
+      const [x, y] = abertas; abertas = [];
+      if (x.f === y.f) {
+        for (const k of [x, y]) k.b.className = 'carta feita';
+        if (++feitas === NIVEIS[nivel][1]) {
+          const novo = !melhores[nivel] || jogadas < melhores[nivel];
+          if (novo) { melhores[nivel] = jogadas; planeto.save(melhores); }
+          mostrar();
+          rodape.replaceChildren(novo ? `Nova melhor marca: ${jogadas} jogadas. ` : `Completo em ${jogadas} jogadas. `, Object.assign(document.createElement('button'), { textContent: 'Jogar de novo', onclick: () => iniciar(), style: 'padding:8px 14px;border-radius:6px;background:#f0c674;color:#22190a' }));
+          return;
+        }
+      } else {
+        travado = true;
+        const p = partida;
+        setTimeout(() => { if (p !== partida) return; travado = false; for (const k of [x, y]) { k.b.className = 'carta'; k.b.textContent = ''; k.b.setAttribute('aria-label', `Carta ${k.i + 1}, fechada`); } }, 750);
+      }
+      mostrar();
+    }
+    iniciar();
+  </script>
+</body>
+</html>
