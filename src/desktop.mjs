@@ -69,6 +69,7 @@ export class Desktop {
     const app = this.resolveApp(q);
     if (!(app in BUILTIN) && app !== 'viewer') return this.os.packages.launch(app);
     if (!(app === 'viewer' || this.isInstalled(app))) throw new OsError(`${BUILTIN[app].name} não está instalado. Instale pela loja (app_install).`);
+    if (app === 'browser') return path ? this.os.browser.open(path).window : this.os.browser.ensureWindow();
     const def = BUILTIN[app] ?? VIEWER;
     if (path) {
       path = norm(path);

@@ -1,5 +1,6 @@
 import { op } from '../api.js';
 import { pick } from '../files-common.js';
+import { edition } from '../platform.js';
 import { btn, confirmBox, dialog, guard, h, size, toast } from '../util.js';
 import { paperUrl, WALLPAPERS } from '../wallpapers.js';
 
@@ -50,8 +51,13 @@ export default function settings({ body, on, win, setState }) {
     }],
     sys: ['Sistema', async () => {
       const x = await op('system_get_status');
-      return [h('section', null, h('h2', null, 'Planeto Virtual OS'), row('Versão', null, x.version), row('Disco virtual', null, `${size(x.disk.bytes)} de ${size(x.disk.limit_bytes)}`), row('Aplicativos e jogos', null, `${x.installed.apps} e ${x.installed.games}`), row('Tela para o Claude', 'Usada em capturas quando ninguém está com o desktop aberto', x.screens.headless ? 'Ativa' : x.screens.headless_available ? 'Disponível' : 'Chrome não encontrado')),
+      return [h('section', null, h('h2', null, 'Planeto Virtual OS'), row('Versão', null, x.version), row('Disco virtual', null, `${size(x.disk.bytes)} de ${size(x.disk.limit_bytes)}`), row('Aplicativos e jogos', null, `${x.installed.apps} e ${x.installed.games}`), !edition && row('Tela para o Claude', 'Usada em capturas quando ninguém está com o desktop aberto', x.screens.headless ? 'Ativa' : x.screens.headless_available ? 'Disponível' : 'Chrome não encontrado')),
         readOnly(),
+        edition && h('section', { class: 'stack' }, h('h2', null, 'Cópia de segurança'), h('p', null, 'Seus arquivos ficam só neste navegador. Baixe uma cópia para não perdê-los ou para levá-los a outro aparelho.'), h('div', { class: 'row' }, btn('Baixar cópia', guard(edition.backup), 'pri'), btn('Restaurar cópia', guard(async () => {
+          const pick = h('input', { type: 'file' });
+          pick.addEventListener('change', guard(async () => { if (pick.files[0] && await confirmBox('Restaurar esta cópia?', 'Tudo o que está no Planeto agora será trocado pelo conteúdo da cópia.', 'Restaurar')) await edition.restore(pick.files[0]); }));
+          pick.click();
+        })))),
         h('section', { class: 'stack' }, h('h2', null, 'Restaurar o sistema'), h('p', null, 'Apaga todos os arquivos virtuais, emails, projetos, jogos e configurações. Não há como desfazer.'), h('div', null, btn('Restaurar', guard(async () => {
           const r = await dialog({ title: 'Apagar tudo?', message: 'Digite APAGAR TUDO para confirmar.', fields: [{ name: 'c', label: 'Confirmação' }], ok: 'Apagar tudo', danger: true });
           if (!r) return;
@@ -60,6 +66,7 @@ export default function settings({ body, on, win, setState }) {
         }), 'bad', { disabled: s.role !== 'user' })))];
     }],
   };
+  if (edition) { delete TABS.perms; delete TABS.mail; if (!(tab in TABS)) tab = 'look'; }
   const draw = guard(async () => {
     s = await op('state_get');
     side.replaceChildren(...Object.entries(TABS).map(([k, [n]]) => h('button', { class: k === tab ? 'on' : '', onclick: () => { tab = k; setState({ tab }).catch(() => {}); draw(); } }, h('span', { class: 'lbl' }, n))));

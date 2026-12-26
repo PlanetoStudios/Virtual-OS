@@ -1,4 +1,5 @@
 import { on, op } from './api.js';
+import { mount } from './platform.js';
 import { debounce, h } from './util.js';
 
 /** Iframes de páginas próprias em execução, por alvo (aba ou janela). */
@@ -6,7 +7,7 @@ const views = new Map();
 let contentPort = 0;
 export const setContentPort = (p) => { contentPort = p; };
 
-export function localView({ target, nonce, content_path, onLoaded, onLink, onFocus }) {
+export function localView({ target, nonce, content_path, onLoaded, onLink, onNav, onFocus }) {
   views.get(target)?.dispose();
   const frame = h('iframe', { title: 'Conteúdo da página', sandbox: 'allow-scripts allow-forms allow-pointer-lock allow-modals', allow: 'autoplay; fullscreen; gamepad' });
   let queue = [];
@@ -19,13 +20,14 @@ export function localView({ target, nonce, content_path, onLoaded, onLink, onFoc
       else if (m.kind === 'storage') op('web_storage_set', { target, ...(m.key !== undefined && { key: String(m.key), value: m.value === null ? null : String(m.value) }) }).catch((e) => console.warn(e.message));
       else if (m.kind === 'loaded') { send(); onLoaded?.({ url: String(m.url), title: String(m.title ?? '').slice(0, 300) }); }
       else if (m.kind === 'link' && /^https?:/.test(m.url)) onLink?.(String(m.url));
+      else if (m.kind === 'nav' && String(m.url).startsWith('/')) onNav?.(String(m.url));
       else if (m.kind === 'focus') onFocus?.();
       else if (m.kind === 'snapshot') op('bridge_reply', { id: String(m.id), data: { title: m.title, text: m.text, html: m.html } }).catch(() => {});
     },
     dispose() { if (views.get(target) === v) views.delete(target); frame.remove(); },
   };
   views.set(target, v);
-  frame.src = `http://${location.hostname}:${contentPort}${content_path}`;
+  mount(frame, content_path, contentPort);
   return v;
 }
 addEventListener('message', (e) => {

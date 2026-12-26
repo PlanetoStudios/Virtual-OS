@@ -33,8 +33,9 @@ export class Browser {
   #win() { return this.os.desktop.byApp('browser'); }
   ensureWindow() {
     const w = this.#win();
-    if (w) return this.os.desktop.focus(w.id);
     const tab = this.#blank();
+    if (w && !w.state.tabs?.length) this.os.desktop.update(w.id, { state: { tabs: [tab], active: tab.id } });
+    if (w) return this.os.desktop.focus(w.id);
     return this.os.desktop.create('browser', { title: 'Navegador', w: 1000, h: 640, state: { tabs: [tab], active: tab.id } });
   }
   #blank() { return { id: uid('t'), url: HOME, title: 'Nova aba', kind: 'home', hist: [HOME], pos: 0 }; }
@@ -206,6 +207,7 @@ export class Browser {
   restore() {
     for (const w of this.os.desktop.windows()) {
       if (w.app !== 'browser') continue;
+      if (!w.state.tabs?.length) { this.ensureWindow(); continue; }
       const tabs = w.state.tabs.map((t) => {
         if (t.loading) return { ...t, loading: false, kind: 'error', reason: 'O carregamento foi interrompido. Recarregue a página.' };
         if (t.kind !== 'local') return t;

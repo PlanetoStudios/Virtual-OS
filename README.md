@@ -24,6 +24,12 @@ O plugin já vem empacotado: não é preciso rodar `npm install`. Reinicie a ses
 Dentro desta pasta, o `.mcp.json` já conecta o servidor. Para instalar o plugin a partir do clone: `/plugin marketplace add ./`.
 </details>
 
+## Versão web, sem instalar nada
+
+`npm run build:web` gera em `site/` uma página estática com o Planeto inteiro: o mesmo núcleo de `src/`, com SQLite em JavaScript e o disco no IndexedDB do navegador. Ela pode ser hospedada em qualquer lugar que sirva arquivos.
+
+Os dados ficam só naquele navegador; em Configurações > Sistema há cópia de segurança e restauração. Nessa versão não há controle pelo Claude Code, email real nem sites externos, porque dependem do servidor. As trocas entre as duas versões ficam em `web-edition/`.
+
 ## Abrir o desktop
 
 O servidor liga sozinho quando o Claude usa a primeira ferramenta. Para ver a tela:

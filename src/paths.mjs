@@ -8,7 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const pluginRoot = [path.join(here, '..'), path.join(here, '..', 'plugin')].find((d) => existsSync(path.join(d, 'web', 'index.html')))
   ?? path.join(here, '..', 'plugin');
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 export const HERE = here;
 export const WEB_DIR = path.join(pluginRoot, 'web');
 export const CATALOG_DIR = path.join(pluginRoot, 'catalog');

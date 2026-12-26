@@ -33,12 +33,12 @@ export default function browser({ body, win, on, focus }) {
   }
   function build(t) {
     if (t.kind === 'local' && t.nonce) {
-      const v = localView({ target: t.id, nonce: t.nonce, content_path: t.content_path, onFocus: focus, onLink: (u) => open(u, true), onLoaded: ({ url, title }) => { if (url) op('browser_local_nav', { tab_id: t.id, url, title }).catch(() => {}); showConsole(); } });
+      const v = localView({ target: t.id, nonce: t.nonce, content_path: t.content_path, onFocus: focus, onLink: (u) => open(u, true), onNav: (u) => (t.root === '/' || u.startsWith(t.root + '/')) && open(u), onLoaded: ({ url, title }) => { if (url) op('browser_local_nav', { tab_id: t.id, url, title }).catch(() => {}); showConsole(); } });
       return { el: v.frame, dispose: v.dispose };
     }
     const box = h('div');
     if (t.loading) box.append(h('div', { class: 'empty' }, `Abrindo ${t.url}…`));
-    else if (t.kind === 'error') box.append(h('div', { class: 'empty' }, h('h2', null, t.title), h('p', null, t.reason), h('p', { class: 'mono' }, show(t.url)), btn('Tentar de novo', nav('reload'))));
+    else if (t.kind === 'error') box.append(h('div', { class: 'empty' }, h('h2', null, t.title), h('p', null, t.reason), h('p', { class: 'mono' }, show(t.url)), h('div', { class: 'row' }, btn('Tentar de novo', nav('reload')), /^https?:/.test(t.url) && h('a', { class: 'btn pri', href: t.url, target: '_blank', rel: 'noopener noreferrer' }, 'Abrir em outra aba'))));
     else if (t.kind === 'external' && canFrame(t) && !reading.has(t.id + t.url)) return { el: externalView(t.url), dispose() {} };
     else if (t.kind === 'external') reader(box, t);
     else home(box);

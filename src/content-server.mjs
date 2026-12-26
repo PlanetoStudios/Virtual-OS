@@ -39,10 +39,10 @@ export function contentHandler(os) {
 }
 const hostname = (h) => h.replace(/:\d+$/, '');
 
-function inject(html, storage, prefix, root) {
+export function inject(html, storage, prefix, root, embedded) {
   // Em origem opaca, erros de scripts sem CORS viram "Script error."; com crossorigin a mensagem real aparece.
   html = html.replace(/<script\b(?=[^>]*\ssrc\s*=\s*["']?(?![a-z][a-z\d+.-]*:|\/\/))(?![^>]*\scrossorigin)/gi, '<script crossorigin="anonymous"');
-  const data = JSON.stringify({ storage, prefix, root }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const data = JSON.stringify({ storage, prefix, root, ...embedded }).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const tag = `<script>(${bridge.toString()})(${data});document.currentScript.remove()</script>`;
   const at = /<head\b[^>]*>/i.exec(html) ?? /<html\b[^>]*>/i.exec(html) ?? /<!doctype[^>]*>/i.exec(html);
   const i = at ? at.index + at[0].length : 0;
@@ -58,7 +58,8 @@ function bridge(cfg) {
     if (v instanceof Error) return v.stack || String(v);
     try { return typeof v === 'object' && v !== null ? JSON.stringify(v) ?? String(v) : String(v); } catch { return String(v); }
   };
-  const tidy = (u) => { try { const p = decodeURIComponent(new URL(u, location.href).pathname); return p.startsWith(cfg.prefix) ? (cfg.root === '/' ? '' : cfg.root) + p.slice(cfg.prefix.length) : String(u).slice(0, 400); } catch { return ''; } };
+  const here = cfg.base ?? location.href; // embutida (versão web), a página não tem endereço próprio
+  const tidy = (u) => { try { const p = decodeURIComponent(new URL(u, here).pathname); return p.startsWith(cfg.prefix) ? (cfg.root === '/' ? '' : cfg.root) + p.slice(cfg.prefix.length) : String(u).slice(0, 400); } catch { return ''; } };
   let sent = 0;
   const entry = (level, message, source, line) => {
     if (sent++ > 300) return;
@@ -76,6 +77,24 @@ function bridge(cfg) {
   addEventListener('unhandledrejection', (e) => entry('error', 'Promise rejeitada: ' + text(e.reason)));
   addEventListener('securitypolicyviolation', (e) => entry('error', 'Bloqueado pelo sandbox (' + e.effectiveDirective + '): ' + e.blockedURI));
 
+  if (cfg.base) {
+    for (const f of cfg.missing) entry('error', 'Falha ao carregar: ' + tidy(f));
+    const data = (u) => { try { return cfg.files[new URL(u, here).pathname]; } catch { return undefined; } };
+    const relative = (u) => !/^([a-z][a-z\d+.-]*:|\/\/)/i.test(u);
+    const net = window.fetch.bind(window);
+    window.fetch = async (u, o) => {
+      if (typeof u !== 'string' || !relative(u)) return net(u, o);
+      const d = data(u);
+      if (!d) return new Response('Não encontrado', { status: 404 });
+      return new Response(Uint8Array.from(atob(d.slice(d.indexOf(',') + 1)), (c) => c.charCodeAt(0)), { headers: { 'content-type': d.slice(5, d.indexOf(';')) } });
+    };
+    for (const C of [HTMLImageElement, HTMLMediaElement, HTMLSourceElement]) {
+      const p = Object.getOwnPropertyDescriptor(C.prototype, 'src');
+      Object.defineProperty(C.prototype, 'src', { ...p, set(v) { p.set.call(this, (relative(String(v)) && data(v)) || v); } });
+    }
+    const Sound = window.Audio;
+    window.Audio = function Audio(u) { const a = new Sound(); if (u !== undefined) a.src = u; return a; };
+  }
   const src = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
   Object.defineProperty(HTMLScriptElement.prototype, 'src', { ...src, set(v) { try { if (new URL(v, document.baseURI).origin === new URL(location.href).origin) this.crossOrigin ??= 'anonymous'; } catch { /* URL inválida */ } src.set.call(this, v); } });
 
@@ -117,10 +136,18 @@ function bridge(cfg) {
   });
   addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]');
+    if (a && cfg.base) {
+      const ref = a.getAttribute('href');
+      if (e.defaultPrevented || ref.startsWith('#')) return;
+      const u = new URL(ref, here);
+      e.preventDefault();
+      if (u.origin === new URL(here).origin) post({ kind: 'nav', url: tidy(u.href) }); else if (/^https?:$/.test(u.protocol)) post({ kind: 'link', url: u.href });
+      return;
+    }
     if (a && /^https?:$/.test(a.protocol) && a.origin !== new URL(location.href).origin && !e.defaultPrevented) { e.preventDefault(); post({ kind: 'link', url: a.href }); }
   });
   addEventListener('pointerdown', () => post({ kind: 'focus' }), true);
-  const loaded = () => post({ kind: 'loaded', url: tidy(location.href), title: document.title });
+  const loaded = () => post({ kind: 'loaded', url: tidy(here), title: document.title });
   if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded);
 }
 /* c8 ignore stop */

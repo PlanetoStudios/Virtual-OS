@@ -3,6 +3,7 @@ import { appIcon, BELL, fileIcon } from './icons.js';
 import * as wm from './wm.js';
 import { b64ToBlob, btn, confirmBox, dialog, guard, h, join, menu, svg, toast, when } from './util.js';
 import { paperUrl, WALLPAPERS } from './wallpapers.js';
+import { edition } from './platform.js';
 import { setContentPort } from './webview.js';
 import { fileMenu } from './files-common.js';
 
@@ -110,7 +111,7 @@ function startMenu() {
   return h('div', { id: 'startmenu', class: 'flyout' },
     h('input', { class: 'in', type: 'search', placeholder: 'Buscar aplicativos', 'aria-label': 'Buscar aplicativos', oninput: (e) => draw(e.target.value), onkeydown: (e) => e.key === 'Enter' && grid.querySelector('button')?.click() }),
     grid,
-    h('footer', null, h('strong', null, S.settings.username), S.role === 'user' && btn('Desligar', guard(async () => { closeFly(); if (await confirmBox('Desligar o Planeto?', 'Os arquivos e as janelas abertas ficam salvos. O Claude pode ligar de novo quando precisar.', 'Desligar', false)) await op('system_shutdown'); }), 'flat')));
+    h('footer', null, h('strong', null, S.settings.username), S.role === 'user' && !edition && btn('Desligar', guard(async () => { closeFly(); if (await confirmBox('Desligar o Planeto?', 'Os arquivos e as janelas abertas ficam salvos. O Claude pode ligar de novo quando precisar.', 'Desligar', false)) await op('system_shutdown'); }), 'flat')));
 }
 function notesPanel() {
   const list = h('div', { class: 'list' }, S.notifications.map((n) => h('div', { class: 'note' }, h('strong', null, n.title), n.body && h('p', null, n.body), h('small', null, when(n.ts)))));

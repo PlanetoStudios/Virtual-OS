@@ -1,4 +1,5 @@
 import { op } from './api.js';
+import { saveFile } from './platform.js';
 import { basename, b64ToBlob, btn, dialog, h, join, menu, dirname, toast } from './util.js';
 
 /** Área de transferência de arquivos, comum a todas as janelas. */
@@ -26,9 +27,7 @@ export async function trash(list) {
 }
 export async function download(f) {
   const r = await op('filesystem_read', { path: f.path, encoding: 'base64' });
-  const url = URL.createObjectURL(b64ToBlob(r.content, 'application/octet-stream'));
-  h('a', { href: url, download: f.name }).click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  await saveFile(b64ToBlob(r.content, 'application/octet-stream'), f.name);
 }
 export function fileMenu(x, y, sel, dir) {
   const f = sel[0], one = sel.length === 1, file = one && f.type === 'file';
