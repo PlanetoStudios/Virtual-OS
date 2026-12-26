@@ -10,6 +10,8 @@ const catalog = Object.fromEntries(readdirSync(path.join(root, 'plugin/catalog')
   return ['/catalog/' + path.relative(path.join(root, 'plugin/catalog'), f).split(path.sep).join('/'), readFileSync(f).toString('base64')];
 }));
 
+catalog['/catalog/motor.js'] = readFileSync(path.join(root, 'plugin/web/js/motor.js')).toString('base64');
+
 const common = { bundle: true, format: 'esm', target: 'es2022', minify: true, legalComments: 'none', logLevel: 'warning', absWorkingDir: root };
 const worker = (await build({
   ...common, entryPoints: ['src/sandbox-worker.mjs'], write: false, define: { 'Atomics.wait': '__noWait' },

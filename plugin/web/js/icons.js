@@ -13,6 +13,8 @@ const G = {
   settings: ['#5e6b6b', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h3M11 12h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="9" cy="17" r="2"/>'],
   projects: ['#7a5d3a', '<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>'],
   store: ['#3f6c86', '<path d="M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2"/>'],
+  modeler2d: ['#a34f6d', '<path d="M4 20l1-4.500L15.500 5a2 2 0 0 1 3 0l.5.500a2 2 0 0 1 0 3L8.500 19zM13.500 7l3.500 3.500M13 20h7"/>'],
+  modeler3d: ['#4a6fa5', '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>'],
   viewer: ['#5d7a5a', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 17 5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9.500" r="1.200"/>'],
 };
 /** Ícone de app nativo (traço) ou de pacote (emoji sobre a cor do manifesto). */
@@ -21,10 +23,10 @@ export function appIcon(app, px = 44) {
   if (g) return h('span', { class: 'aicon', style: { '--s': `${px}px`, '--c': g[0] } }, svg(`<svg viewBox="0 0 24 24" aria-hidden="true">${g[1]}</svg>`));
   return h('span', { class: 'aicon', style: { '--s': `${px}px`, '--c': app.color ?? '#5e6b6b' }, 'aria-hidden': 'true' }, app.icon ?? '📦');
 }
-const KIND = { html: '#d9713f', htm: '#d9713f', css: '#4b7fc4', js: '#d6a429', mjs: '#d6a429', json: '#8a9a3c', md: '#6d8f8c', png: '#7d9e56', jpg: '#7d9e56', jpeg: '#7d9e56', gif: '#7d9e56', svg: '#7d9e56', webp: '#7d9e56', mp3: '#a0608a', wav: '#a0608a', ogg: '#a0608a', mp4: '#a0608a', py: '#4b7fc4' };
+const KIND = { '2d': '#a34f6d', '3d': '#4a6fa5', html: '#d9713f', htm: '#d9713f', css: '#4b7fc4', js: '#d6a429', mjs: '#d6a429', json: '#8a9a3c', md: '#6d8f8c', png: '#7d9e56', jpg: '#7d9e56', jpeg: '#7d9e56', gif: '#7d9e56', svg: '#7d9e56', webp: '#7d9e56', mp3: '#a0608a', wav: '#a0608a', ogg: '#a0608a', mp4: '#a0608a', py: '#4b7fc4' };
 export function fileIcon(f) {
   if (f.type === 'folder') return h('span', { class: 'fic' }, svg('<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 12a4 4 0 0 1 4-4h9l4 5h15a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c98a2b"/><path d="M4 18h36v15a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#e9b35c"/></svg>'));
-  const ext = f.name.includes('.') ? f.name.split('.').pop().toLowerCase() : '';
+  const ext = /\.modelo([23]d)\.json$/i.exec(f.name)?.[1].toLowerCase() ?? (f.name.includes('.') ? f.name.split('.').pop().toLowerCase() : '');
   const el = svg(`<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M9 3h18l9 9v26a3 3 0 0 1-3 3H9a0 0 0 0 1 0 0V6a3 3 0 0 1 0-3z" fill="#f3eee2" stroke="#b9b19d"/><path d="M27 3v9h9" fill="#d8d0bd" stroke="#b9b19d"/><rect x="5" y="22" width="28" height="12" rx="2" fill="${KIND[ext] ?? '#76847f'}"/><text x="19" y="31" text-anchor="middle" font-size="8.500" font-weight="700" fill="#fff" font-family="system-ui"></text></svg>`);
   el.querySelector('text').textContent = (ext || 'arq').slice(0, 5).toUpperCase();
   return h('span', { class: 'fic' }, el);

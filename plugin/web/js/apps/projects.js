@@ -10,7 +10,7 @@ export default function projects({ body, on, win, setState }) {
   body.append(h('div', { class: 'bar' }, btn('Novo projeto', guard(create), 'pri')), h('div', { class: 'split words' }, side, main));
   const pickP = (id) => { cur = id; setState({ project: id }).catch(() => {}); paint(); };
   async function create() {
-    const r = await dialog({ title: 'Novo projeto', fields: [{ name: 'name', label: 'Nome' }, { name: 'template', label: 'Modelo', options: [['web', 'Página web'], ['jogo', 'Jogo em canvas'], ['script', 'Script JavaScript'], ['vazio', 'Vazio']] }, { name: 'description', label: 'Descrição', required: false }], ok: 'Criar' });
+    const r = await dialog({ title: 'Novo projeto', fields: [{ name: 'name', label: 'Nome' }, { name: 'template', label: 'Modelo', options: [['web', 'Página web'], ['jogo2d', 'Jogo 2D com motor'], ['jogo3d', 'Jogo 3D com motor'], ['jogo', 'Jogo em canvas, sem motor'], ['script', 'Script JavaScript'], ['vazio', 'Vazio']] }, { name: 'description', label: 'Descrição', required: false }], ok: 'Criar' });
     if (r) pickP((await op('project_create', r)).id);
   }
   const task = (a) => op('project_task', a);
@@ -25,7 +25,7 @@ export default function projects({ body, on, win, setState }) {
     main.replaceChildren(...[
       h('div', { class: 'row', style: { 'flex-wrap': 'wrap' } }, h('div', { class: 'grow' }, h('h2', null, p.name), h('p', { class: 'muted' }, p.description || p.path)), st),
       h('div', { class: 'row', style: { 'flex-wrap': 'wrap' } }, btn('Executar', guard(() => op('project_run', { project_id: p.id })), 'pri', { disabled: !p.exists }), btn('Abrir pasta', guard(() => op('desktop_open_app', { app: 'files', path: p.path })), '', { disabled: !p.exists }),
-        p.template === 'jogo' && btn('Instalar como jogo', guard(async () => { await op('game_install', { path: p.path, name: p.name }); toast(`${p.name} instalado em Jogos`); })),
+        p.template.startsWith('jogo') && btn('Instalar como jogo', guard(async () => { await op('game_install', { path: p.path, name: p.name }); toast(`${p.name} instalado em Jogos`); })),
         btn('Editar descrição', guard(async () => { const r = await dialog({ title: 'Descrição', fields: [{ name: 'd', label: 'Descrição', value: p.description, multiline: true, required: false }], ok: 'Salvar' }); if (r) await op('project_update', { project_id: p.id, description: r.d }); }), 'flat'),
         btn('Excluir', guard(async () => { if (await confirmBox(`Excluir ${p.name}?`, 'As tarefas serão removidas e a pasta irá para a lixeira.', 'Excluir')) await op('project_delete', { project_id: p.id }); }), 'flat bad')),
       !p.exists && h('p', { class: 'bad' }, `A pasta ${p.path} não existe mais. Restaure pela lixeira ou exclua o projeto.`),

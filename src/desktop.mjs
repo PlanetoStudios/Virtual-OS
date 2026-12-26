@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { OsError, notFound } from './errors.mjs';
+import { modelerOf } from './models.mjs';
 import { basename, dirname, mimeOf, norm } from './vfs.mjs';
 
 export const uid = (p) => p + randomBytes(5).toString('hex');
@@ -17,6 +18,8 @@ export const BUILTIN = {
   notepad: { name: 'Bloco de notas', description: 'Texto simples', multi: true, w: 560, h: 440 },
   calculator: { name: 'Calculadora', description: 'Operações básicas e científicas', w: 320, h: 480 },
   games: { name: 'Jogos', description: 'Sua biblioteca de jogos', w: 800, h: 540 },
+  modeler2d: { name: 'Modelador 2D', description: 'Desenhe personagens e cenários e exporte como código', multi: true, w: 1040, h: 680 },
+  modeler3d: { name: 'Modelador 3D', description: 'Monte objetos em 3D e exporte como código', multi: true, w: 1080, h: 700 },
   projects: { name: 'Projetos', description: 'Projetos e quadro de tarefas', w: 920, h: 580 },
 };
 const VIEWER = { name: 'Visualizador', multi: true, w: 720, h: 540, hidden: true };
@@ -75,7 +78,7 @@ export class Desktop {
       path = norm(path);
       const st = this.os.vfs.stat(path);
       if (app === 'files' && st.type === 'file') path = dirname(path);
-      if (['editor', 'notepad', 'viewer'].includes(app)) {
+      if (['editor', 'notepad', 'viewer', 'modeler2d', 'modeler3d'].includes(app)) {
         if (st.type === 'folder') throw new OsError(`É uma pasta: ${path}`);
         const same = this.windows().find((w) => w.app === app && w.state.path === path);
         if (same) return this.focus(same.id);
@@ -98,6 +101,8 @@ export class Desktop {
     if (st.type === 'folder') return this.open('files', { path: p });
     const mime = mimeOf(p);
     if (mime === 'text/html') return this.os.browser.open(p).window;
+    const modeler = modelerOf(p);
+    if (modeler && this.isInstalled(modeler)) return this.open(modeler, { path: p });
     if (/^(image|audio|video)\//.test(mime)) return this.open('viewer', { path: p });
     if (/\.(txt|log)$/i.test(p) && this.isInstalled('notepad')) return this.open('notepad', { path: p });
     if (this.os.vfs.read(p).subarray(0, 8000).includes(0)) throw new OsError('Não há aplicativo para abrir este arquivo binário');

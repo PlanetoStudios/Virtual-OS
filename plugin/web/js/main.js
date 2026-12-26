@@ -14,7 +14,7 @@ const meta = (id) => S.apps.find((a) => a.id === id) ?? S.games.find((g) => g.id
 const app = (f) => () => import(`./apps/${f}.js`);
 wm.setup({
   meta, changed: () => renderTasks(),
-  loaders: { files: app('files'), browser: app('browser'), terminal: app('terminal'), settings: app('settings'), store: app('store'), taskmanager: app('taskmanager'), email: app('email'), editor: app('editor'), notepad: app('notepad'), calculator: app('calculator'), games: app('games'), projects: app('projects'), viewer: app('viewer'), package: app('package') },
+  loaders: { files: app('files'), browser: app('browser'), terminal: app('terminal'), settings: app('settings'), store: app('store'), taskmanager: app('taskmanager'), email: app('email'), editor: app('editor'), notepad: app('notepad'), calculator: app('calculator'), games: app('games'), modeler2d: app('modeler2d'), modeler3d: app('modeler3d'), projects: app('projects'), viewer: app('viewer'), package: app('package') },
 });
 export const openApp = (id) => op(S.games.some((g) => g.id === id) ? 'game_launch' : 'desktop_open_app', S.games.some((g) => g.id === id) ? { game_id: id } : { app: id });
 
@@ -39,7 +39,7 @@ async function applySettings(s) {
 
 // ── Ícones da área de trabalho ──
 const DESK = '/Área de Trabalho';
-const PINNED = ['files', 'browser', 'email', 'editor', 'terminal', 'games', 'projects', 'store', 'settings'];
+const PINNED = ['files', 'browser', 'email', 'editor', 'terminal', 'games', 'modeler2d', 'modeler3d', 'projects', 'store', 'settings'];
 async function renderIcons() {
   const files = await op('filesystem_list', { path: DESK }).then((r) => r.items, () => []);
   const make = (icon, name, open, ctx) => {

@@ -49,7 +49,7 @@ export function fileMenu(x, y, sel, dir) {
 }
 
 /** Seletor de arquivo ou destino; devolve o caminho ou null. */
-export function pick({ title, save, start = '/Documentos', name = '' }) {
+export function pick({ title, save, folder, start = '/Documentos', name = '' }) {
   return new Promise((resolve) => {
     let dir = start;
     const list = h('div', { class: 'scroll', style: { height: '230px', border: '1px solid var(--line)', 'border-radius': '6px' } });
@@ -59,10 +59,10 @@ export function pick({ title, save, start = '/Documentos', name = '' }) {
     const go = async (p) => {
       try { const r = await op('filesystem_list', { path: p }); dir = r.path; where.textContent = dir;
         list.replaceChildren(h('div', { class: 'stack', style: { gap: 0, padding: '4px' } }, dir !== '/' && btn('↑ Pasta acima', () => go(dirname(dir)), 'flat', { style: { 'justify-content': 'start' } }),
-          r.items.map((f) => btn(`${f.type === 'folder' ? '📁' : '📄'} ${f.name}`, () => (f.type === 'folder' ? go(f.path) : save ? (input.value = f.name) : end(f.path)), 'flat', { style: { 'justify-content': 'start' } }))));
+          r.items.filter((f) => !folder || f.type === 'folder').map((f) => btn(`${f.type === 'folder' ? '📁' : '📄'} ${f.name}`, () => (f.type === 'folder' ? go(f.path) : save ? (input.value = f.name) : end(f.path)), 'flat', { style: { 'justify-content': 'start' } }))));
       } catch (e) { if (p !== '/') go('/'); else toast('Não foi possível listar', e.message, 'err'); }
     };
-    const d = h('dialog', { 'aria-label': title }, h('form', { method: 'dialog', onsubmit: (e) => { e.preventDefault(); if (save) end(join(dir, input.value.trim())); } }, h('h2', null, title), where, list, save && input, h('div', { class: 'acts' }, btn('Cancelar', () => end(null)), save && h('button', { class: 'btn pri' }, 'Salvar aqui'))));
+    const d = h('dialog', { 'aria-label': title }, h('form', { method: 'dialog', onsubmit: (e) => { e.preventDefault(); if (folder) end(dir); else if (save) end(join(dir, input.value.trim())); } }, h('h2', null, title), where, list, save && input, h('div', { class: 'acts' }, btn('Cancelar', () => end(null)), (save || folder) && h('button', { class: 'btn pri' }, folder ? 'Usar esta pasta' : 'Salvar aqui'))));
     d.addEventListener('cancel', (e) => { e.preventDefault(); end(null); });
     document.body.append(d);
     d.showModal();

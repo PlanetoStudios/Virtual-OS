@@ -8,6 +8,8 @@ import { WebRuntime } from './web.mjs';
 import { Browser } from './browser.mjs';
 import { Packages } from './packages.mjs';
 import { Projects } from './projects.mjs';
+import { GUIDE } from './engine-guide.mjs';
+import { Models } from './models.mjs';
 import { Email } from './email.mjs';
 import { Permissions } from './permissions.mjs';
 import { Sandbox, SANDBOX } from './sandbox.mjs';
@@ -37,6 +39,7 @@ export class PlanetoOS {
     this.browser = new Browser(this);
     this.packages = new Packages(this);
     this.projects = new Projects(this);
+    this.models = new Models(this);
     this.email = new Email(this);
     this.permissions = new Permissions(this);
     this.sandbox = new Sandbox();
@@ -273,7 +276,7 @@ export class PlanetoOS {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const SECRET = new Set(['content', 'body', 'password', 'files', 'state', 'data', 'old_text', 'new_text', 'text', 'value']);
+const SECRET = new Set(['content', 'body', 'password', 'files', 'state', 'data', 'old_text', 'new_text', 'text', 'value', 'model']);
 /** Resumo para o registro: nunca inclui conteúdo de arquivos, corpo de email ou senhas. */
 function describe(args, max = 300) {
   return Object.entries(args).filter(([, v]) => v !== undefined && v !== false && v !== '').map(([k, v]) => {
@@ -423,6 +426,11 @@ const HANDLERS = {
   },
   app_install({ app_id, ...a }) { return this.packages.install('app', { id: app_id, ...a }); },
   app_uninstall(a) { return this.packages.uninstall(a.app_id, 'app'); },
+
+  engine_guide() { return { guide: GUIDE }; },
+  engine_install(a) { return this.models.installEngine(a.path); },
+  model_create(a) { return this.models.save(a.path, a.model); },
+  model_export(a) { return this.models.export(a); },
 
   project_list() { return { projects: this.projects.list() }; },
   project_create(a) { return this.projects.create(a); },

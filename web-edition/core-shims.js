@@ -2,8 +2,9 @@
 import { OsError } from '../src/errors.mjs';
 export { extract, decodeEntities } from 'planeto:netguard';
 
-export const VERSION = '1.0.1 (web)';
+export const VERSION = '1.1.0 (web)';
 export const CATALOG_DIR = '/catalog';
+export const MOTOR_FILE = '/catalog/motor.js';
 
 const enc = (o) => Buffer.from(JSON.stringify(o)).toString('hex');
 /** Sem servidor não há segredo a guardar: o caminho só diz qual pasta a página enxerga. */

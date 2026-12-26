@@ -60,7 +60,7 @@ export default function browser({ body, win, on, focus }) {
     const seen = new Set();
     const recent = r.history.filter((x) => !seen.has(x.url) && seen.add(x.url)).slice(0, 8);
     const sec = (t, l) => l.length > 0 && h('section', { class: 'stack' }, h('h3', null, t), h('div', { class: 'tiles' }, l.map((x) => h('button', { title: x.url, onclick: () => open(x.url) }, x.title))));
-    wrap.append(...[sec('Favoritos', b.bookmarks), sec('Projetos', p.projects.filter((x) => x.exists && ['web', 'jogo'].includes(x.template)).map((x) => ({ url: `${x.path}/index.html`, title: x.name }))), sec('Visitados recentemente', recent)].filter(Boolean));
+    wrap.append(...[sec('Favoritos', b.bookmarks), sec('Projetos', p.projects.filter((x) => x.exists && (x.template === 'web' || x.template.startsWith('jogo'))).map((x) => ({ url: `${x.path}/index.html`, title: x.name }))), sec('Visitados recentemente', recent)].filter(Boolean));
     if (!wrap.children.length) wrap.append(h('div', { class: 'empty' }, h('h2', null, 'Nova aba'), h('p', null, 'Digite um endereço acima ou abra um arquivo HTML do disco virtual.')));
   }
   async function showConsole() {

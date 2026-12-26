@@ -39,6 +39,7 @@ const NEED = {
   email_send_external: ['email.external'], email_sync_external: ['email.external'],
   game_list: [], game_install: ['packages'], game_launch: ['desktop'], game_stop: ['desktop'], app_install: ['packages'], app_uninstall: ['packages'],
   game_uninstall: (a) => (a.delete_saves ? ['packages', 'fs.purge'] : ['packages']),
+  engine_guide: [], engine_install: ['fs.write'], model_create: ['fs.write'], model_export: (a) => (a.mode === 'codigo' ? ['fs.read'] : ['fs.read', 'fs.write']),
   project_list: [], project_create: ['projects', 'fs.write'], project_update: ['projects'], project_task: ['projects'], project_run: ['projects'], project_delete: ['projects', 'fs.delete'],
   terminal_execute: ['terminal'], terminal_history: ['terminal'],
   system_get_status: [], system_activity: [], system_approval_status: [],

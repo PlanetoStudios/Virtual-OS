@@ -16,7 +16,15 @@ O Planeto é um computador virtual com disco próprio. Caminhos como `/Projetos/
 
 Use caminhos relativos (`estilo.css`, não `/estilo.css`). Uma página só lê arquivos da pasta do próprio projeto.
 
-## Criar um jogo
+## Criar um jogo com o motor
+
+1. `engine_guide`: leia antes de escrever código. Traz toda a referência do motor 2D/3D e do formato dos modelos.
+2. `project_create` com `template: "jogo2d"` ou `"jogo3d"`: já vem um jogo completo que roda. Troque as regras, fases e modelos em vez de começar do zero.
+3. Personagens e objetos: `model_create` grava o modelo e `model_export` o transforma em código (`arquivo`, `pasta`, `inserir` em um arquivo existente ou `codigo`). A pessoa pode editar os mesmos arquivos no Modelador 2D e no Modelador 3D; se ela mudou um, leia-o de novo antes de regravar.
+4. `browser_open` no `index.html`, corrija o que vier em `console`, jogue com `desktop_key` e `desktop_click`, veja uma captura.
+5. `game_install` com `path` da pasta do projeto.
+
+## Criar um jogo sem o motor
 
 `game_install` com `game_id`, `name` e `files` (precisa de `index.html`), depois `game_launch`. Repita o `game_install` com o mesmo id para atualizar um jogo criado assim, ou edite os arquivos em `/Jogos/<id>/` e lance de novo.
 

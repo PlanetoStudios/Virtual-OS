@@ -106,6 +106,28 @@ test('sites externos: explica e oferece o link real', opts, async () => {
   assert.equal(await b.getByRole('link', { name: 'Abrir em outra aba' }).getAttribute('href'), 'https://example.com/');
 });
 
+test('modeladores e motor funcionam aqui também', opts, async () => {
+  for (const [nome, app] of [['Modelador 2D', 'modeler2d'], ['Modelador 3D', 'modeler3d']]) {
+    await start(nome);
+    const w = win(app);
+    if (app === 'modeler2d') { await w.getByRole('button', { name: /^Elipse/ }).click(); const b = await w.getByLabel('Área de desenho').boundingBox(); await page.mouse.move(b.x + b.width / 2 - 40, b.y + b.height / 2 - 40); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 40, b.y + b.height / 2 + 40, { steps: 3 }); await page.mouse.up(); }
+    await w.getByRole('button', { name: 'Exportar código' }).click();
+    const d = page.getByRole('dialog', { name: 'Exportar código' });
+    await d.getByLabel('Nome no código').fill(app);
+    await d.getByRole('button', { name: 'Pasta pronta' }).click();
+    await page.waitForFunction((n) => document.querySelector('dialog input.mono + *, dialog .row input')?.value.endsWith(n), app);
+    await d.getByRole('button', { name: 'Exportar', exact: true }).click();
+    const f = page.frameLocator('.win[data-app="browser"] iframe:visible').last();
+    await f.locator('canvas').first().waitFor();
+    assert.ok(await f.locator('canvas').last().evaluate((c) => c.width > 100)); // o motor mediu a janela
+    await win('browser').getByRole('button', { name: 'Fechar', exact: true }).click();
+    await w.getByRole('button', { name: 'Fechar', exact: true }).click();
+    const aviso = page.locator('dialog[open]');
+    if (await aviso.count()) await aviso.locator('button').last().click();
+    await w.waitFor({ state: 'detached' });
+  }
+});
+
 test('tudo continua ali depois de recarregar', opts, async () => {
   await page.waitForTimeout(900);
   await page.reload();

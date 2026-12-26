@@ -1,6 +1,6 @@
 # Planeto Virtual OS
 
-Um PC virtual persistente que o Claude Code controla. Ele tem desktop, arquivos, navegador, terminal, email de testes, projetos, loja e jogos. Você usa pelo navegador; o Claude usa por ferramentas MCP; os dois veem a mesma tela.
+Um PC virtual persistente que o Claude Code controla. Ele tem desktop, arquivos, navegador, terminal, email de testes, projetos, loja, jogos, modeladores 2D e 3D e um motor de jogos. Você usa pelo navegador; o Claude usa por ferramentas MCP; os dois veem a mesma tela.
 
 ![Desktop com o editor e o navegador abertos](docs/imagens/desktop.png)
 
@@ -51,7 +51,8 @@ O link de acesso vale uma vez, por 10 minutos. Depois disso aquele navegador fic
 ## Exemplos de pedidos
 
 - "Crie no Planeto um site de receitas, abra no navegador e corrija os erros do console."
-- "Faça um jogo de nave em canvas com recorde salvo, instale e jogue para testar."
+- "Faça um jogo de nave 2D com o motor, desenhe a nave no modelador, instale e jogue para testar."
+- "Modele um carrinho em 3D e exporte como código para a pasta do meu jogo."
 - "Crie os emails da Ana e do Bruno e simule uma negociação de cinco mensagens."
 - "Escreva um script que some os valores de /Documentos/gastos.csv e rode no terminal."
 
@@ -64,10 +65,24 @@ O link de acesso vale uma vez, por 10 minutos. Depois disso aquele navegador fic
 | Navegador | Abas, histórico, favoritos, console de páginas próprias, sites públicos, modo leitura |
 | Terminal | Shell virtual com pipes e redirecionamento, JavaScript em sandbox |
 | Email | Contas `@planeto.local`, entrada, enviadas, lixeira, respostas; provedores reais por SMTP e IMAP |
+| Modelador 2D | Formas ou pixel art, camadas, quadros de animação com prévia |
+| Modelador 3D | Peças prontas, mover, girar, escalar, editar pontos e faces, puxar face, pintar |
+| Motor de jogos | `motor.js`: 2D e 3D (WebGL2 com sombras), física, fases por texto, câmera, partículas, som, teclado, toque e controle, progresso |
 | Jogos | Órbita e Pares Celestes, instalação por pasta ou pelo Claude, progresso salvo |
 | Apps | Editor de código, Bloco de notas, Calculadora, Gerenciador de tarefas, Projetos, Loja, Configurações; Pintura e Cronômetro na loja |
 
-São mais de 50 ferramentas MCP. A lista completa, com parâmetros, está em [`src/tools.mjs`](src/tools.mjs).
+## Modelos viram código
+
+Nos dois modeladores, **Exportar código** oferece:
+
+- **Arquivo**: um `.js` com o modelo, para importar no jogo.
+- **Pasta pronta**: o modelo, o motor e uma página de exemplo que já roda.
+- **Dentro de um arquivo**: põe o código em um `.js` ou `.html` seu; exportar de novo atualiza o mesmo trecho.
+- **Copiar código**: só o texto. Também dá para baixar o `.js` para o computador.
+
+O código 2D usa comandos comuns de canvas e funciona sem o motor. O 3D traz vértices, triângulos e cores. Em Projetos, os modelos "Jogo 2D com motor" e "Jogo 3D com motor" criam jogos completos para você modificar.
+
+São 60 ferramentas MCP. A lista completa, com parâmetros, está em [`src/tools.mjs`](src/tools.mjs).
 
 ## Limitações
 

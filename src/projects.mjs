@@ -1,7 +1,9 @@
 import { OsError, notFound } from './errors.mjs';
+import { GAME_TEMPLATES } from './game-templates.mjs';
 import { join } from './vfs.mjs';
 
 const TEMPLATES = {
+  ...GAME_TEMPLATES,
   vazio: () => ({ 'LEIAME.md': '' }),
   script: (n) => ({ 'main.js': `// ${n}\nconsole.log('Olá do Planeto!');\n` }),
   web: (n) => ({

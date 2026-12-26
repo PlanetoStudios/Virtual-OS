@@ -1,6 +1,6 @@
 {
   "name": "planeto-virtual-os",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Planeto Virtual OS: um PC virtual persistente controlado pelo Claude Code via MCP",
   "type": "module",
   "private": true,
