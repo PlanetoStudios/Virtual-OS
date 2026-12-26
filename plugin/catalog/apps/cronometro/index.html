@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cronômetro</title>
+  <style>
+    * { box-sizing: border-box; } html, body { margin: 0; height: 100%; } [hidden] { display: none !important; }
+    body { display: flex; flex-direction: column; gap: 16px; padding: 18px; background: #f3f1e7; color: #25301f; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+    nav, .acoes { display: flex; gap: 8px; justify-content: center; } button, input { font: inherit; } button { padding: 9px 16px; border: 1px solid #b9bda6; border-radius: 7px; background: #fff; cursor: pointer; } nav .on, .pri { background: #4d6340; border-color: #4d6340; color: #fff; }
+    #tempo { font-size: 52px; font-variant-numeric: tabular-nums; line-height: 1.2; } #tempo.fim { color: #b23a22; } input { width: 90px; padding: 7px; text-align: center; border: 1px solid #b9bda6; border-radius: 7px; } ol { margin: 0; padding: 0; list-style: none; overflow: auto; flex: 1; } li { display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #d5d6c5; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <nav><button id="m0">Cronômetro</button><button id="m1">Temporizador</button></nav>
+  <div id="tempo" role="timer"></div>
+  <label id="alvo">Minutos <input type="number" min="0.1" max="999" step="any"></label>
+  <div class="acoes"><button id="ir" class="pri"></button><button id="volta">Volta</button><button id="zerar">Zerar</button></div>
+  <ol id="voltas"></ol>
+  <script>
+    const $ = (i) => document.getElementById(i), campo = document.querySelector('input');
+    // Guarda o instante de início: a contagem continua certa mesmo com a janela fechada.
+    const s = Object.assign({ modo: 0, inicio: null, soma: 0, voltas: [], minutos: 5 }, planeto.load());
+    const passado = () => s.soma + (s.inicio ? Date.now() - s.inicio : 0);
+    const fmt = (ms, dec) => { const t = Math.max(0, ms), h = Math.floor(t / 36e5), m = Math.floor(t / 6e4) % 60, x = Math.floor(t / 1000) % 60; return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0') + (dec ? ',' + Math.floor(t / 100) % 10 : ''); };
+    function mostra() {
+      const total = s.minutos * 6e4, resta = total - passado(), fim = s.modo === 1 && resta <= 0;
+      if (fim && s.inicio) { s.soma = total; s.inicio = null; planeto.save(s); botoes(); }
+      $('tempo').textContent = s.modo ? fmt(Math.ceil(resta / 1000) * 1000) : fmt(passado(), true);
+      $('tempo').className = fim ? 'fim' : '';
+    }
+    function botoes() {
+      $('m0').className = s.modo ? '' : 'on'; $('m1').className = s.modo ? 'on' : '';
+      $('ir').textContent = s.inicio ? 'Pausar' : 'Iniciar'; $('volta').hidden = !!s.modo; $('volta').disabled = !s.inicio; $('alvo').hidden = !s.modo; campo.value = s.minutos; campo.disabled = passado() > 0;
+      $('voltas').replaceChildren(...(s.modo ? [] : s.voltas.map((v, i) => { const li = document.createElement('li'); li.append(`Volta ${i + 1}`, Object.assign(document.createElement('span'), { textContent: fmt(v, true) })); return li; }).reverse()));
+    }
+    const muda = (f) => () => { f(); planeto.save(s); botoes(); mostra(); };
+    const zera = () => { s.inicio = null; s.soma = 0; s.voltas = []; };
+    $('ir').onclick = muda(() => { if (s.inicio) { s.soma = passado(); s.inicio = null; } else { if (s.modo && passado() >= s.minutos * 6e4) zera(); s.inicio = Date.now(); } });
+    $('volta').onclick = muda(() => { s.voltas.push(passado()); if (s.voltas.length > 200) s.voltas.shift(); }); $('zerar').onclick = muda(zera);
+    $('m0').onclick = muda(() => { if (s.modo) { zera(); s.modo = 0; } }); $('m1').onclick = muda(() => { if (!s.modo) { zera(); s.modo = 1; } });
+    campo.onchange = muda(() => { const v = Number(campo.value); if (v > 0 && v <= 999) s.minutos = v; });
+    botoes(); mostra(); setInterval(mostra, 100);
+  </script>
+</body>
+</html>

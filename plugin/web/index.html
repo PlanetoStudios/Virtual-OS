@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planeto Virtual OS</title>
+  <link rel="icon" href="css/icon.svg">
+  <link rel="stylesheet" href="css/planeto.css">
+</head>
+<body>
+  <div id="boot"><img src="css/icon.svg" alt="" width="72" height="72"><p id="boot-msg">Iniciando o Planeto…</p></div>
+  <div id="desktop" hidden>
+    <div id="icons" aria-label="Área de trabalho"></div>
+    <div id="windows"></div>
+  </div>
+  <div id="offline" role="status" hidden>Sem conexão com o servidor do Planeto. Tentando de novo…</div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <nav id="taskbar" aria-label="Barra de tarefas" hidden></nav>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

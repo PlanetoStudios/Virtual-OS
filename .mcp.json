@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "planeto": {
+      "command": "node",
+      "args": ["plugin/dist/mcp.mjs"]
+    }
+  }
+}

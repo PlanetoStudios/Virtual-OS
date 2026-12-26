@@ -1,0 +1,8 @@
+{
+  "name": "planeto-virtual-os",
+  "version": "1.1.0",
+  "description": "PC virtual persistente que o Claude Code controla: desktop, arquivos, navegador, terminal em sandbox, email de testes, projetos, modeladores 2D e 3D e motor de jogos.",
+  "author": { "name": "PlanetoStudios" },
+  "homepage": "https://github.com/PlanetoStudios/Virtual-OS",
+  "keywords": ["mcp", "sandbox", "desktop", "games", "virtual-os"]
+}

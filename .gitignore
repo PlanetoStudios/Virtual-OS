@@ -1,0 +1,5 @@
+node_modules/
+*.log
+.planeto-data/
+test-results/
+site/

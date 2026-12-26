@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pintura</title>
+  <style>
+    * { box-sizing: border-box; } html, body { margin: 0; height: 100%; }
+    body { display: flex; flex-direction: column; font: 14px system-ui, sans-serif; background: #ddd6c8; color: #26302f; }
+    #barra { display: flex; gap: 8px; align-items: center; padding: 8px 10px; flex-wrap: wrap; background: #f6f2e8; border-bottom: 1px solid #c7bfae; }
+    button { font: inherit; cursor: pointer; } .cor { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #f6f2e8; outline: 2px solid #c7bfae; } .cor.on { outline: 3px solid #26302f; }
+    .b { padding: 6px 11px; border: 1px solid #c7bfae; border-radius: 6px; background: #fff; } .b.on { background: #26302f; color: #fff; } .b:disabled { opacity: .45; }
+    main { flex: 1; min-height: 0; display: grid; place-items: center; padding: 10px; } canvas { max-width: 100%; max-height: 100%; background: #fff; box-shadow: 0 2px 10px rgb(0 0 0 / .25); touch-action: none; cursor: crosshair; }
+  </style>
+</head>
+<body>
+  <div id="barra"></div>
+  <main><canvas id="q" width="960" height="600" aria-label="Quadro de desenho"></canvas></main>
+  <script>
+    const q = document.getElementById('q'), c = q.getContext('2d', { willReadFrequently: true }), barra = document.getElementById('barra');
+    const CORES = ['#26302f', '#c8432b', '#e9a23b', '#7a9a45', '#2f7f8f', '#4b5f9e', '#8a5a86', '#8a5a34'];
+    let cor = CORES[0], tam = 6, borracha = false, antes = [], ponto = null;
+    const cria = (tag, p) => Object.assign(document.createElement(tag), p);
+    const limpa = () => { c.fillStyle = '#fff'; c.fillRect(0, 0, q.width, q.height); };
+    const salvar = () => { try { localStorage.setItem('quadro', q.toDataURL('image/webp', 0.85)); } catch (e) { console.warn('Desenho grande demais para salvar: ' + e.message); } };
+    const guardar = () => { antes.push(c.getImageData(0, 0, q.width, q.height)); if (antes.length > 15) antes.shift(); };
+    const alca = cria('input', { type: 'range', min: 1, max: 50, value: tam, title: 'Espessura', oninput: (e) => { tam = +e.target.value; } });
+    alca.setAttribute('aria-label', 'Espessura');
+    function pintar() {
+      barra.replaceChildren(...CORES.map((x) => { const b = cria('button', { className: 'cor' + (x === cor && !borracha ? ' on' : ''), title: x, onclick: () => { cor = x; borracha = false; pintar(); } }); b.style.background = x; b.setAttribute('aria-label', 'Cor ' + x); return b; }), alca,
+        cria('button', { className: 'b' + (borracha ? ' on' : ''), textContent: 'Borracha', onclick: () => { borracha = !borracha; pintar(); } }),
+        cria('button', { className: 'b', textContent: 'Desfazer', disabled: !antes.length, onclick: () => { c.putImageData(antes.pop(), 0, 0); salvar(); pintar(); } }),
+        cria('button', { className: 'b', textContent: 'Limpar', onclick: () => { guardar(); limpa(); salvar(); pintar(); } }));
+    }
+    const pos = (e) => { const r = q.getBoundingClientRect(); return [(e.clientX - r.left) * q.width / r.width, (e.clientY - r.top) * q.height / r.height]; };
+    const risco = (a, b) => { c.strokeStyle = borracha ? '#fff' : cor; c.lineWidth = tam; c.lineCap = 'round'; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); };
+    q.onpointerdown = (e) => { q.setPointerCapture(e.pointerId); guardar(); ponto = pos(e); risco(ponto, ponto); };
+    q.onpointermove = (e) => { if (!ponto) return; for (const x of e.getCoalescedEvents?.() ?? [e]) { const p = pos(x); risco(ponto, p); ponto = p; } };
+    q.onpointerup = q.onpointercancel = () => { if (ponto) { ponto = null; salvar(); pintar(); } };
+    limpa(); pintar();
+    const s = localStorage.getItem('quadro');
+    if (s) { const i = new Image(); i.onload = () => c.drawImage(i, 0, 0); i.src = s; }
+  </script>
+</body>
+</html>
